@@ -248,12 +248,14 @@ export class Entities extends ECS {
     _rebaseOrigin(delta) {
         for (var state of this.getStatesList(this.names.position)) {
             var locPos = state._localPosition
+            var oldRenderPos = vec3.clone(state._renderPosition)
             var hw = state.width / 2
             nudgePosition(locPos, 0, -hw, hw, state.__id)
             nudgePosition(locPos, 1, 0, state.height, state.__id)
             nudgePosition(locPos, 2, -hw, hw, state.__id)
             vec3.subtract(locPos, locPos, delta)
             this._updateDerivedPositionData(state.__id, state)
+            vec3.subtract(state._renderPosition, oldRenderPos, delta)
         }
     }
 

@@ -176,7 +176,7 @@ export function ObjectMesher(noa) {
             mgr.rebased = true
             mgr.dirty = true
         }
-        rebuildNextTick = true
+        this.buildObjectMeshes()
     }
 
 }
