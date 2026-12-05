@@ -233,9 +233,31 @@ export class Entities extends ECS {
     */
     setEntitySize(id, xs, ys, zs) {
         var posDat = this.getPositionData(id)
+        var prevHeight = posDat.height
         posDat.width = (xs + zs) / 2
         posDat.height = ys
+        // updates extents and physics body, without touching the
+        // entity's (bottom-center) position or its velocity
         this._updateDerivedPositionData(id, posDat)
+
+        // keep the entity's shadow in sync with its new size
+        if (this.hasComponent(id, this.names.shadow)) {
+            var shadowState = this.getState(id, this.names.shadow)
+            shadowState.size = posDat.width
+        }
+
+        // if the camera target follows this entity with the default
+        // eye offset (0.9 * height), update it to the new height
+        var camera = this.noa.camera
+        if (camera && this.hasComponent(camera.cameraTarget, this.names.followsEntity)) {
+            var followState = this.getState(camera.cameraTarget, this.names.followsEntity)
+            if (followState.entity === id) {
+                var defaultEye = 0.9 * prevHeight
+                if (Math.abs(followState.offset[1] - defaultEye) < 1e-6) {
+                    followState.offset[1] = 0.9 * ys
+                }
+            }
+        }
     }
 
 
